@@ -1,7 +1,8 @@
 @echo off
 title NR Informatica - Assistencia Remota
-echo A preparar o Supremo, aguarde...
-powershell -NoProfile -ExecutionPolicy Bypass -Command "if (Get-Command winget -ErrorAction SilentlyContinue) { winget install -e --id Nanosystems.Supremo --accept-source-agreements --accept-package-agreements } else { Start-Process 'https://www.supremocontrol.com/download-supremo/' }"
+echo A descarregar o Supremo para as Transferencias, aguarde...
+powershell -NoProfile -Command "$d=Join-Path $env:USERPROFILE 'Downloads\Supremo.exe'; Invoke-WebRequest -Uri 'https://assets.nanosystems.com/public/download/Supremo.exe' -OutFile $d; Start-Process $d"
 echo.
 echo Se o Supremo perguntar, escolha EXECUTAR, nao Instalar.
+echo Depois diga-me o ID e a senha que aparecem.
 pause
