@@ -1,0 +1,27 @@
+{
+  "facebook": {
+    "recomendam": "100%",
+    "total": 29
+  },
+  "google": {
+    "nota": "4,6",
+    "total": 11
+  },
+  "comentarios": [
+    {
+      "fonte": "Google",
+      "estrelas": 5,
+      "texto": "Espetacular, bom trabalho."
+    },
+    {
+      "fonte": "Google",
+      "estrelas": 5,
+      "texto": "Não encontrarei melhor prestação de serviço igual a este… TOP"
+    },
+    {
+      "fonte": "Google",
+      "estrelas": 5,
+      "texto": "Melhor serviço não encontra! Baixo preço, rapidez e qualidade!"
+    }
+  ]
+}
