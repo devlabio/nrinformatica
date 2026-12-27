@@ -33,13 +33,13 @@ jobs:
           data = []
           for r, g, b in crop.getdata():
               v = max(r, g, b)
-              if v <= 42:
+              if v <= 68:
                   a = 0
-              elif v >= 150:
+              elif v >= 175:
                   a = 255
               else:
-                  a = int((v - 42) * 255 / 108)
-                  f = 150 / max(v, 1)
+                  a = int((v - 68) * 255 / 107)
+                  f = 175 / max(v, 1)
                   r, g, b = min(255, int(r * f)), min(255, int(g * f)), min(255, int(b * f))
               data.append((r, g, b, a))
           emblem = Image.new('RGBA', crop.size)
