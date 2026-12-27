@@ -1,0 +1,65 @@
+name: PWA ícones transparentes
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'logo.jpg'
+      - '.github/workflows/pwa-icons.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gerar ícones a partir do logo.jpg
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          os.makedirs('icons', exist_ok=True)
+          im = Image.open('logo.jpg').convert('RGB')
+          w, h = im.size
+          # Emblema NR: recorte quadrado da parte superior do logo (sem o texto)
+          side = int(min(w, h) * 0.534)
+          x = int(w * 0.219)
+          y = int(h * 0.050)
+          crop = im.crop((x, y, x + side, y + side))
+          # Fundo azul-escuro -> transparente; emblema luminoso fica opaco
+          data = []
+          for r, g, b in crop.getdata():
+              v = max(r, g, b)
+              if v <= 42:
+                  a = 0
+              elif v >= 150:
+                  a = 255
+              else:
+                  a = int((v - 42) * 255 / 108)
+                  f = 150 / max(v, 1)
+                  r, g, b = min(255, int(r * f)), min(255, int(g * f)), min(255, int(b * f))
+              data.append((r, g, b, a))
+          emblem = Image.new('RGBA', crop.size)
+          emblem.putdata(data)
+          print('canto (deve ser transparente):', emblem.getpixel((0, 0)))
+          def save(img, name):
+              img.save('icons/' + name, optimize=True)
+              print(name, img.size, img.mode)
+          for size in (192, 512):
+              save(emblem.resize((size, size), Image.LANCZOS), f'icon-{size}.png')
+          save(emblem.resize((32, 32), Image.LANCZOS), 'favicon-32.png')
+          # Maskable e Apple: fundo do tema, emblema com margem de segurança
+          for size, inner, name in ((512, 400, 'icon-maskable-512.png'), (180, 164, 'apple-touch-icon.png')):
+              bg = Image.new('RGBA', (size, size), (6, 20, 38, 255))
+              bg.alpha_composite(emblem.resize((inner, inner), Image.LANCZOS), ((size - inner) // 2, (size - inner) // 2))
+              save(bg, name)
+          PY
+      - name: Guardar ícones gerados
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add icons
+          git diff --cached --quiet || (git commit -m 'PWA: ícones transparentes do logo' && git push)
